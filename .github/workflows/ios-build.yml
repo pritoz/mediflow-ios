@@ -23,3 +23,29 @@ jobs:
             -scheme Mediflow \
             -destination 'generic/platform=iOS Simulator' \
             clean build
+
+      - name: Archive unsigned app for iPhone
+        run: |
+          xcodebuild \
+            -project Mediflow.xcodeproj \
+            -scheme Mediflow \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/Mediflow.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean archive
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/Mediflow.xcarchive/Products/Applications/Mediflow.app build/Payload/
+          cd build
+          zip -qry Mediflow-unsigned.ipa Payload
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mediflow-unsigned-ipa
+          path: build/Mediflow-unsigned.ipa
