@@ -1,0 +1,25 @@
+name: iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build app for simulator
+        run: |
+          xcodebuild \
+            -project Mediflow.xcodeproj \
+            -scheme Mediflow \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            clean build
