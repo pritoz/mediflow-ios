@@ -75,11 +75,11 @@ enum MediFlowAPIError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .badURL: return "서버 주소가 올바르지 않습니다."
-        case .badResponse: return "서버 응답을 읽을 수 없습니다."
+        case .badURL: return "The server address is invalid."
+        case .badResponse: return "Could not read the server response."
         case .server(let msg): return msg
-        case .parseFailed: return "분석 결과를 해석하지 못했습니다."
-        case .emptyCode: return "공유 코드를 입력해 주세요."
+        case .parseFailed: return "Could not parse the analysis result."
+        case .emptyCode: return "Please enter a share code."
         }
     }
 }
@@ -95,7 +95,7 @@ final class MediFlowAPI {
         let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 45))
         guard let http = response as? HTTPURLResponse else { throw MediFlowAPIError.badResponse }
         guard (200..<300).contains(http.statusCode) else {
-            throw MediFlowAPIError.server(serverMessage(from: data) ?? "공유 코드를 찾을 수 없습니다.")
+            throw MediFlowAPIError.server(serverMessage(from: data) ?? "Share code not found.")
         }
         return try JSONDecoder().decode(AnalysisResult.self, from: data)
     }
@@ -109,7 +109,7 @@ final class MediFlowAPI {
         request.httpBody = try JSONEncoder().encode(result)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw MediFlowAPIError.server(serverMessage(from: data) ?? "공유 코드 생성에 실패했습니다.")
+            throw MediFlowAPIError.server(serverMessage(from: data) ?? "Could not create a share code.")
         }
         return try JSONDecoder().decode(SaveReportResponse.self, from: data).share_code
     }
@@ -128,7 +128,7 @@ final class MediFlowAPI {
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw MediFlowAPIError.server(serverMessage(from: data) ?? "이미지 분석 요청에 실패했습니다.")
+            throw MediFlowAPIError.server(serverMessage(from: data) ?? "Image analysis request failed.")
         }
         guard let streamText = String(data: data, encoding: .utf8) else {
             throw MediFlowAPIError.badResponse

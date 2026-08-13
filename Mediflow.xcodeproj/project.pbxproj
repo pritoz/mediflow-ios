@@ -253,8 +253,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "진단서와 소견서를 촬영하여 AI 분석에 사용합니다.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "앨범에서 진단서를 선택해 AI 분석에 사용합니다.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "MediFlow uses the camera to capture medical documents for AI analysis.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "MediFlow uses your photo library to select medical documents for AI analysis.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -286,8 +286,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "진단서와 소견서를 촬영하여 AI 분석에 사용합니다.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "앨범에서 진단서를 선택해 AI 분석에 사용합니다.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "MediFlow uses the camera to capture medical documents for AI analysis.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "MediFlow uses your photo library to select medical documents for AI analysis.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

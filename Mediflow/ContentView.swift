@@ -90,18 +90,18 @@ struct OnboardingView: View {
             VStack(spacing: 28) {
                 Spacer()
                 AppLogo(size: 96)
-                Text("진료 이후, 해야 할 일을 놓치지 않게.")
+                Text("Stay on track after every visit.")
                     .font(.system(size: 32, weight: .black))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.black)
-                Text("MediFlow는 병원 문서를 쉬운 말로 바꾸고, 복약·감정·수면·재진 준비까지 이어주는 AI Care Copilot입니다.")
+                Text("MediFlow turns medical documents into plain language and helps you manage medication, mood, sleep, and follow-up care.")
                     .font(.system(size: 17, weight: .medium))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 28)
                 Spacer()
                 Button(action: complete) {
-                    Text("시작하기")
+                    Text("Get Started")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 18)
                         .font(.system(size: 18, weight: .bold))
@@ -129,10 +129,10 @@ final class MediFlowStore: ObservableObject {
 
     private static let stateKey = "mediflow.localState"
     private static let defaultTasks = [
-        CareTask(title: "약 복용", subtitle: "처방된 시간에 복용 여부 체크", icon: "pills.fill", done: false),
-        CareTask(title: "감정 기록", subtitle: "오늘의 기분과 불안 정도 기록", icon: "face.smiling.fill", done: false),
-        CareTask(title: "수면 기록", subtitle: "취침·기상 시간 남기기", icon: "moon.zzz.fill", done: false),
-        CareTask(title: "재진 준비", subtitle: "다음 진료 때 물어볼 질문 정리", icon: "calendar.badge.clock", done: false)
+        CareTask(title: "Medication", subtitle: "Check whether you took medicine on schedule", icon: "pills.fill", done: false),
+        CareTask(title: "Mood Log", subtitle: "Record today’s mood and anxiety level", icon: "face.smiling.fill", done: false),
+        CareTask(title: "Sleep Log", subtitle: "Save bedtime and wake-up notes", icon: "moon.zzz.fill", done: false),
+        CareTask(title: "Follow-up Prep", subtitle: "Write questions for your next appointment", icon: "calendar.badge.clock", done: false)
     ]
 
     init() {
@@ -149,7 +149,7 @@ final class MediFlowStore: ObservableObject {
         loading = true
         errorMessage = nil
         progress = 12
-        progressMessage = "공유 코드를 확인하고 있습니다..."
+        progressMessage = "Checking your share code..."
         defer { loading = false }
         do {
             let fetched = try await MediFlowAPI.shared.fetchReport(code: normalized)
@@ -157,7 +157,7 @@ final class MediFlowStore: ObservableObject {
             tasks = makeTasks(from: fetched)
             shareCode = normalized
             progress = 100
-            progressMessage = "분석 결과를 불러왔습니다."
+            progressMessage = "Analysis result loaded."
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -167,7 +167,7 @@ final class MediFlowStore: ObservableObject {
         loading = true
         errorMessage = nil
         progress = 0
-        progressMessage = "이미지를 준비하고 있습니다..."
+        progressMessage = "Preparing your image..."
         defer { loading = false }
         do {
             let analyzed = try await MediFlowAPI.shared.analyzeImage(image) { [weak self] p, msg in
@@ -180,7 +180,7 @@ final class MediFlowStore: ObservableObject {
             tasks = makeTasks(from: analyzed)
             shareCode = try? await MediFlowAPI.shared.saveReport(analyzed)
             progress = 100
-            progressMessage = "분석이 완료되었습니다."
+            progressMessage = "Analysis complete."
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -196,7 +196,7 @@ final class MediFlowStore: ObservableObject {
     }
 
     func addMood(score: Int, note: String) {
-        moods.insert(MoodEntry(score: score, note: note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "기분 기록" : note), at: 0)
+        moods.insert(MoodEntry(score: score, note: note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Mood entry" : note), at: 0)
     }
 
     func resetToday() {
@@ -207,7 +207,7 @@ final class MediFlowStore: ObservableObject {
 
     private func makeTasks(from result: AnalysisResult) -> [CareTask] {
         let aiTasks = result.rich_translation.action_items.prefix(4).map {
-            CareTask(title: $0, subtitle: "AI가 소견서에서 추출한 권고사항", icon: "checkmark.seal.fill", done: false)
+            CareTask(title: $0, subtitle: "Recommendation extracted from your document", icon: "checkmark.seal.fill", done: false)
         }
         return aiTasks.isEmpty ? Self.defaultTasks : aiTasks
     }
@@ -257,10 +257,10 @@ struct MainTabView: View {
     @StateObject private var store = MediFlowStore()
     var body: some View {
         TabView {
-            HomeView().environmentObject(store).tabItem { Label("홈", systemImage: "house.fill") }
-            AnalyzeView().environmentObject(store).tabItem { Label("분석", systemImage: "doc.viewfinder.fill") }
-            MoodView().environmentObject(store).tabItem { Label("기록", systemImage: "heart.text.square.fill") }
-            ReportView().environmentObject(store).tabItem { Label("리포트", systemImage: "chart.line.uptrend.xyaxis") }
+            HomeView().environmentObject(store).tabItem { Label("Home", systemImage: "house.fill") }
+            AnalyzeView().environmentObject(store).tabItem { Label("Analyze", systemImage: "doc.viewfinder.fill") }
+            MoodView().environmentObject(store).tabItem { Label("Log", systemImage: "heart.text.square.fill") }
+            ReportView().environmentObject(store).tabItem { Label("Report", systemImage: "chart.line.uptrend.xyaxis") }
         }
         .tint(MFColor.navy)
     }
@@ -274,13 +274,13 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     hero
-                    SectionTitle(title: "오늘 해야 할 것", subtitle: "체크하면 리포트에 자동 반영됩니다")
+                    SectionTitle(title: "Today’s Care Tasks", subtitle: "Completed tasks are reflected in your report")
                     HStack {
-                        Text("\(store.tasks.filter { $0.done }.count)/\(store.tasks.count) 완료")
+                        Text("\(store.tasks.filter { $0.done }.count)/\(store.tasks.count) done")
                             .font(.subheadline.bold())
                             .foregroundStyle(MFColor.charcoal)
                         Spacer()
-                        Button("초기화") { store.resetToday() }
+                        Button("Reset") { store.resetToday() }
                             .font(.subheadline.bold())
                             .foregroundStyle(MFColor.blue)
                     }
@@ -290,7 +290,7 @@ struct HomeView: View {
                     if let result = store.result {
                         SummaryCard(result: result)
                     }
-                    Text("MediFlow는 의료진의 진단을 대체하지 않으며, 병원 문서를 쉽게 이해하고 치료 지침 이행을 돕는 보조 도구입니다.")
+                    Text("MediFlow does not replace medical diagnosis. It helps you understand medical documents and follow care instructions.")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 14)
@@ -306,7 +306,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("MediFlow")
                     .font(.system(size: 40, weight: .black))
-                Text("진료 이후의 흐름을 관리합니다")
+                Text("Manage the next steps after care")
                     .foregroundStyle(.secondary)
             }
             Spacer()
@@ -317,20 +317,20 @@ struct HomeView: View {
     var hero: some View {
         Card {
             VStack(alignment: .leading, spacing: 16) {
-                Label("오늘의 케어", systemImage: "cross.case.fill")
+                Label("Today’s Care", systemImage: "cross.case.fill")
                     .font(.caption.bold())
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .background(MFColor.gold.opacity(0.18))
                     .clipShape(Capsule())
                     .foregroundStyle(MFColor.navy)
-                Text("진료 이후, 해야 할 일을 놓치지 않게.")
+                Text("Stay on track after every visit.")
                     .font(.title2.bold())
                     .foregroundStyle(MFColor.navy)
-                Text("소견서 분석 결과를 바탕으로 복약, 감정, 수면, 재진 준비를 한 번에 관리합니다.")
+                Text("Manage medication, mood, sleep, and follow-up prep from your document analysis.")
                     .foregroundStyle(.secondary)
                 ProgressView(value: Double(store.completionRate), total: 100)
                     .tint(MFColor.gold)
-                Text("오늘 이행률 \(store.completionRate)%")
+                Text("Today’s completion \(store.completionRate)%")
                     .font(.caption.bold())
                     .foregroundStyle(MFColor.charcoal)
             }
@@ -349,15 +349,15 @@ struct AnalyzeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("소견서 분석")
+                    Text("Document Analysis")
                         .font(.system(size: 38, weight: .black))
                         .padding(.top, 20)
 
                     Card {
                         VStack(alignment: .leading, spacing: 14) {
-                            Text("공유 코드로 불러오기")
+                            Text("Load With Share Code")
                                 .font(.title3.bold()).foregroundStyle(MFColor.navy)
-                            Text("병원 또는 보호자가 발급한 코드를 입력하세요.")
+                            Text("Enter a code shared by your clinic or caregiver.")
                                 .foregroundStyle(.secondary)
                             TextField("MF-XXXXXX", text: $code)
                                 .textInputAutocapitalization(.characters)
@@ -368,7 +368,7 @@ struct AnalyzeView: View {
                             Button {
                                 Task { await store.loadReport(code: code) }
                             } label: {
-                                PrimaryButtonLabel(title: "결과 불러오기", icon: "square.and.arrow.down.fill")
+                                PrimaryButtonLabel(title: "Load Result", icon: "square.and.arrow.down.fill")
                             }
                             .disabled(code.trimmingCharacters(in: .whitespaces).isEmpty)
                         }
@@ -378,18 +378,18 @@ struct AnalyzeView: View {
                     }
                     Card {
                         VStack(alignment: .leading, spacing: 14) {
-                            Text("내 문서 직접 분석하기")
+                            Text("Analyze My Document")
                                 .font(.title3.bold()).foregroundStyle(MFColor.navy)
-                            Text("소견서나 진단서를 촬영한 이미지를 선택하면 Upstage AI가 분석합니다.")
+                            Text("Choose or capture a medical document image for AI analysis.")
                                 .foregroundStyle(.secondary)
                             HStack(spacing: 12) {
                                 PhotosPicker(selection: $selectedItem, matching: .images) {
-                                    PickerButtonLabel(title: selectedImage == nil ? "사진 선택" : "사진 변경", icon: "photo.on.rectangle.angled")
+                                    PickerButtonLabel(title: selectedImage == nil ? "Choose Photo" : "Change Photo", icon: "photo.on.rectangle.angled")
                                 }
                                 Button {
                                     showCamera = true
                                 } label: {
-                                    PickerButtonLabel(title: "촬영", icon: "camera.fill")
+                                    PickerButtonLabel(title: "Camera", icon: "camera.fill")
                                 }
                             }
                             .onChange(of: selectedItem) { _, newItem in
@@ -411,7 +411,7 @@ struct AnalyzeView: View {
                                     Image(systemName: "doc.text.viewfinder")
                                         .font(.system(size: 42, weight: .semibold))
                                         .foregroundStyle(MFColor.blue)
-                                    Text("문서 사진을 추가하면 여기에 미리보기가 표시됩니다.")
+                                    Text("Add a document photo to preview it here.")
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(.secondary)
                                         .multilineTextAlignment(.center)
@@ -424,7 +424,7 @@ struct AnalyzeView: View {
                             Button {
                                 if let selectedImage { Task { await store.analyze(image: selectedImage) } }
                             } label: {
-                                PrimaryButtonLabel(title: "AI 분석 시작", icon: "sparkles")
+                                PrimaryButtonLabel(title: "Start AI Analysis", icon: "sparkles")
                             }
                             .disabled(selectedImage == nil || store.loading)
                         }
@@ -435,7 +435,7 @@ struct AnalyzeView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 ProgressView(value: Double(store.progress), total: 100)
                                     .tint(MFColor.gold)
-                                Text(store.progressMessage.isEmpty ? "처리 중입니다..." : store.progressMessage)
+                                Text(store.progressMessage.isEmpty ? "Processing..." : store.progressMessage)
                                     .font(.headline)
                             }
                         }
@@ -492,27 +492,27 @@ struct AnalysisDetailView: View {
                 Card {
                     HStack {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("환자 앱 공유 코드").font(.caption.bold()).foregroundStyle(.secondary)
+                            Text("Patient App Share Code").font(.caption.bold()).foregroundStyle(.secondary)
                             Text(shareCode).font(.system(size: 28, weight: .black, design: .monospaced)).foregroundStyle(MFColor.blue)
-                            Text("이 코드를 다른 기기의 MediFlow 앱에 입력하면 동일한 결과를 확인할 수 있습니다.").font(.footnote).foregroundStyle(.secondary)
+                            Text("Enter this code in MediFlow on another device to view the same result.").font(.footnote).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Button("복사") { UIPasteboard.general.string = shareCode }
+                        Button("Copy") { UIPasteboard.general.string = shareCode }
                             .font(.headline)
                     }
                 }
             } else {
-                Button(action: generate) { PrimaryButtonLabel(title: "공유 코드 생성", icon: "qrcode") }
+                Button(action: generate) { PrimaryButtonLabel(title: "Create Share Code", icon: "qrcode") }
             }
             ForEach(result.risk_assessments) { risk in
                 RiskCard(risk: risk)
             }
             if !result.rich_translation.medications.isEmpty {
-                SectionTitle(title: "처방 약물", subtitle: "복용 전 반드시 의료진 안내를 우선하세요")
+                SectionTitle(title: "Medications", subtitle: "Always follow your clinician’s instructions first")
                 ForEach(result.rich_translation.medications) { med in MedicationCard(med: med) }
             }
             if !result.rich_translation.test_results.isEmpty {
-                SectionTitle(title: "검사 결과", subtitle: "정상 범위와 비교한 쉬운 설명")
+                SectionTitle(title: "Test Results", subtitle: "Plain-language explanation compared with normal ranges")
                 ForEach(result.rich_translation.test_results) { TestResultCard(result: $0) }
             }
         }
@@ -528,10 +528,10 @@ struct MoodView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("감정 기록").font(.system(size: 38, weight: .black)).padding(.top, 20)
+                    Text("Mood Log").font(.system(size: 38, weight: .black)).padding(.top, 20)
                     Card {
                         VStack(alignment: .leading, spacing: 18) {
-                            Text("오늘 기분은 어떤가요?").font(.title2.bold()).foregroundStyle(MFColor.navy)
+                            Text("How are you feeling today?").font(.title2.bold()).foregroundStyle(MFColor.navy)
                             HStack {
                                 ForEach(1...5, id: \.self) { n in
                                     Button { score = n } label: {
@@ -547,7 +547,7 @@ struct MoodView: View {
                                     .foregroundStyle(n == score ? MFColor.navy : .gray)
                                 }
                             }
-                            TextField("오늘 특이사항을 짧게 적어보세요", text: $note, axis: .vertical)
+                            TextField("Write a short note about today", text: $note, axis: .vertical)
                                 .lineLimit(3, reservesSpace: true)
                                 .padding()
                                 .background(MFColor.background)
@@ -555,12 +555,12 @@ struct MoodView: View {
                             Button {
                                 store.addMood(score: score, note: note)
                                 note = ""
-                            } label: { PrimaryButtonLabel(title: "기록 저장", icon: "checkmark") }
+                            } label: { PrimaryButtonLabel(title: "Save Entry", icon: "checkmark") }
                         }
                     }
-                    SectionTitle(title: "최근 기록", subtitle: nil)
+                    SectionTitle(title: "Recent Entries", subtitle: nil)
                     if store.moods.isEmpty {
-                        EmptyStateCard(icon: "heart.text.square", title: "아직 감정 기록이 없습니다", message: "첫 기록을 저장하면 리포트에 함께 반영됩니다.")
+                        EmptyStateCard(icon: "heart.text.square", title: "No mood entries yet", message: "Your first entry will appear in the report.")
                     } else {
                         ForEach(store.moods) { entry in
                             Card {
@@ -586,27 +586,27 @@ struct ReportView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("리포트").font(.system(size: 38, weight: .black)).padding(.top, 20)
+                    Text("Report").font(.system(size: 38, weight: .black)).padding(.top, 20)
                     Card {
-                        Text("이번 주 이행 리포트").font(.title2.bold()).foregroundStyle(MFColor.navy)
+                        Text("This Week’s Care Report").font(.title2.bold()).foregroundStyle(MFColor.navy)
                         HStack(spacing: 16) {
-                            StatBox(title: "이행률", value: "\(store.completionRate)%", icon: "checkmark.circle.fill")
-                            StatBox(title: "감정기록", value: "\(store.moods.count)회", icon: "heart.fill")
+                            StatBox(title: "Completion", value: "\(store.completionRate)%", icon: "checkmark.circle.fill")
+                            StatBox(title: "Mood Logs", value: "\(store.moods.count)", icon: "heart.fill")
                         }
                         ProgressView(value: Double(store.completionRate), total: 100).tint(MFColor.gold)
                     }
                     if let result = store.result {
                         Card {
-                            Text("의료진에게 공유할 요약").font(.title3.bold()).foregroundStyle(MFColor.navy)
+                            Text("Summary for Your Clinician").font(.title3.bold()).foregroundStyle(MFColor.navy)
                             Text(result.rich_translation.summary).foregroundStyle(MFColor.charcoal).padding(.top, 4)
-                            Text("완료한 항목: \(completedTaskText)")
+                            Text("Completed tasks: \(completedTaskText)")
                                 .font(.footnote).foregroundStyle(.secondary).padding(.top, 6)
                         }
                     } else {
-                        EmptyStateCard(icon: "chart.line.uptrend.xyaxis", title: "분석 결과를 기다리고 있습니다", message: "소견서를 분석하거나 공유 코드를 불러오면 주간 리포트가 채워집니다.")
+                        EmptyStateCard(icon: "chart.line.uptrend.xyaxis", title: "Waiting for analysis", message: "Analyze a document or load a share code to fill your weekly report.")
                     }
                     Card {
-                        Label("이 리포트는 진료 보조용 기록입니다. 진단, 처방 변경, 응급상황 판단은 반드시 의료진에게 확인해야 합니다.", systemImage: "shield.lefthalf.filled")
+                        Label("This report is a care support record. Always confirm diagnosis, medication changes, or emergency decisions with a clinician.", systemImage: "shield.lefthalf.filled")
                             .foregroundStyle(MFColor.gold)
                     }
                 }.padding(22)
@@ -616,7 +616,7 @@ struct ReportView: View {
 
     var completedTaskText: String {
         let titles = store.tasks.filter { $0.done }.map(\.title)
-        return titles.isEmpty ? "아직 없음" : titles.joined(separator: ", ")
+        return titles.isEmpty ? "None yet" : titles.joined(separator: ", ")
     }
 }
 
@@ -625,7 +625,7 @@ struct SummaryCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                Text("최근 분석 요약").font(.title3.bold()).foregroundStyle(MFColor.navy)
+                Text("Latest Analysis Summary").font(.title3.bold()).foregroundStyle(MFColor.navy)
                 Text(result.rich_translation.summary).font(.body).foregroundStyle(MFColor.charcoal)
             }
         }
@@ -673,7 +673,7 @@ struct TestResultCard: View {
                 Spacer()
                 Text("\(result.value) \(result.unit)").font(.headline)
             }
-            Text(result.status == "normal" ? "정상" : result.status == "high" ? "높음" : "낮음")
+            Text(result.status == "normal" ? "Normal" : result.status == "high" ? "High" : "Low")
                 .font(.caption.bold()).foregroundStyle(color).padding(.top, 4)
             Text(result.plain_explanation).font(.subheadline).foregroundStyle(.secondary).padding(.top, 4)
         }
